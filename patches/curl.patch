@@ -11011,7 +11011,7 @@ index 7bb7a8c50e..0ed1f9135e 100644
      if(signature_algorithms) {
        if(!SSL_CTX_set1_sigalgs_list(octx->ssl_ctx,
                                      OSSL_SIGALG_CAST(signature_algorithms))) {
-@@ -3939,11 +4675,121 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
+@@ -3939,11 +4675,125 @@ CURLcode Curl_ossl_ctx_init(struct ossl_ctx *octx,
    }
  #endif
  
@@ -11054,8 +11054,12 @@ index 7bb7a8c50e..0ed1f9135e 100644
 +  /* curl-impersonate: Disable TLS GREASE for HTTP/3 (QUIC). */
 +  if(peer->transport == TRNSPRT_QUIC)
 +    SSL_CTX_set_grease_enabled(octx->ssl_ctx, 0);
-+  else if(data->set.tls_grease)
++  else if(data->set.tls_grease) {
 +    SSL_CTX_set_grease_enabled(octx->ssl_ctx, 1);
++    /* fork: Chrome 158 also GREASEs signature_algorithms; opt-in per process */
++    if(getenv("CURL_IMPERSONATE_GREASE_SIGALGS"))
++      SSL_CTX_set_grease_sigalgs_enabled(octx->ssl_ctx, 1);
++  }
 +
 +  if(conn_config->trust_anchors) {
 +    CURLcode result = set_trust_anchors(data, octx->ssl_ctx,
